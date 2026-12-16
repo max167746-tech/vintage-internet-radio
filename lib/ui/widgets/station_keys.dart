@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import '../../data/stations.dart';
 import '../../services/radio_engine.dart';
 import '../theme.dart';
 
-/// The 2×2 ivory station keys with orange indicator LEDs.
+/// Four tactile ivory station keys along the bottom — no text labels.
+/// Tapping a key selects the station and lights its LED; the corresponding
+/// red indicator in the dial panel lights up too.
 class StationKeys extends StatelessWidget {
   const StationKeys({super.key, required this.engine});
 
@@ -15,39 +17,21 @@ class StationKeys extends StatelessWidget {
     return AnimatedBuilder(
       animation: engine,
       builder: (context, _) {
-        return Column(
+        return Row(
           children: [
-            Row(
-              children: [
-                _IvoryKey(
-                  engine: engine,
-                  index: 0,
-                  station: kStations[0],
+            for (int i = 0; i < 4; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: _IvoryKey(
+                  active: engine.isOn && engine.stationIndex == i,
+                  onTap: () async {
+                    HapticFeedback.mediumImpact();
+                    if (!engine.isOn) await engine.powerOn();
+                    await engine.tune(i);
+                  },
                 ),
-                const SizedBox(width: 12),
-                _IvoryKey(
-                  engine: engine,
-                  index: 1,
-                  station: kStations[1],
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                _IvoryKey(
-                  engine: engine,
-                  index: 2,
-                  station: kStations[2],
-                ),
-                const SizedBox(width: 12),
-                _IvoryKey(
-                  engine: engine,
-                  index: 3,
-                  station: kStations[3],
-                ),
-              ],
-            ),
+              ),
+            ],
           ],
         );
       },
@@ -56,127 +40,62 @@ class StationKeys extends StatelessWidget {
 }
 
 class _IvoryKey extends StatelessWidget {
-  const _IvoryKey({
-    required this.engine,
-    required this.index,
-    required this.station,
-  });
+  const _IvoryKey({required this.active, required this.onTap});
 
-  final RadioEngine engine;
-  final int index;
-  final Station station;
+  final bool active;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final selected = engine.isOn && engine.stationIndex == index;
-    final busy = selected && engine.isBusy;
-    final playing = selected && engine.isPlaying;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => engine.tune(index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          height: 64,
-          decoration: BoxDecoration(
-            gradient: selected
-                ? const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFF7EFDC), Color(0xFFE2D2AF)],
-                  )
-                : const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFF2E8D5), Color(0xFFCFC0A0)],
-                  ),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? VT.brassLight : VT.ivoryDark,
-              width: 1.4,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        height: 58,
+        decoration: BoxDecoration(
+          gradient: active ? VT.ivoryGradient : const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFE3D9C2), Color(0xFFC4B899)],
+          ),
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(color: const Color(0xFF8F8266), width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xAA000000),
+              blurRadius: active ? 6 : 4,
+              offset: Offset(0, active ? 1 : 3),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0x88000000),
-                blurRadius: selected ? 3 : 6,
-                offset: Offset(0, selected ? 1 : 4),
+            if (active)
+              const BoxShadow(color: Color(0x55FFB347), blurRadius: 14, spreadRadius: 1),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Small amber status LED on the key.
+            Container(
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: active ? VT.ledOrange : const Color(0xFF8A7A5C),
+                boxShadow: active
+                    ? const [BoxShadow(color: VT.ledOrange, blurRadius: 8)]
+                    : const [],
               ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      station.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: VT.woodMid,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
-                        fontFamily: VT.fontFamilyDigits,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        Text(
-                          '${station.frequencyLabel} MHz',
-                          style: const TextStyle(
-                            color: VT.brassDark,
-                            fontSize: 10,
-                            fontFamily: VT.fontFamilyDigits,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            station.persianName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: VT.woodMid,
-                              fontSize: 11,
-                              fontFamily: VT.fontFamilyFa,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+            ),
+            const SizedBox(height: 6),
+            // Key slot line.
+            Container(
+              width: 34,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0xFF7C6F52),
+                borderRadius: BorderRadius.circular(2),
               ),
-              Positioned(
-                top: 7,
-                right: 8,
-                child: Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: playing || busy
-                        ? VT.ledOrange
-                        : const Color(0xFF5A3312),
-                    boxShadow: playing || busy
-                        ? const [
-                            BoxShadow(
-                              color: Color(0xAAFF7A1A),
-                              blurRadius: 8,
-                              spreadRadius: 1,
-                            ),
-                          ]
-                        : null,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

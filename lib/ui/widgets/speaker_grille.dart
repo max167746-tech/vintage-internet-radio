@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// The bronze woven speaker grille with the CLASSIC INTERNET RADIO badge.
+/// Woven bronze speaker grille with the CLASSIC INTERNET RADIO brass badge.
 class SpeakerGrille extends StatelessWidget {
   const SpeakerGrille({super.key});
 
@@ -10,100 +10,120 @@ class SpeakerGrille extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: VT.brass, width: 1.4),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: VT.brassDark, width: 2),
         boxShadow: const [
-          BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 3)),
+          BoxShadow(color: Color(0x88000000), blurRadius: 8, offset: Offset(0, 3)),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(8),
         child: Stack(
-          alignment: Alignment.center,
+          fit: StackFit.expand,
           children: [
-            const CustomPaint(
-              size: Size(double.infinity, 96),
-              painter: _WovenGrillePainter(),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-              decoration: BoxDecoration(
-                gradient: VT.brassGradient,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: VT.brassDark, width: 1),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x88000000), blurRadius: 4),
-                ],
-              ),
-              child: const Text(
-                'CLASSIC INTERNET RADIO  •  4 BANDS',
-                style: TextStyle(
-                  color: VT.woodDark,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
-                  fontFamily: VT.fontFamilyDigits,
-                ),
-              ),
+            const CustomPaint(painter: _WeavePainter()),
+            Center(
+              child: _brassBadge(),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _brassBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: VT.brassGradient,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: VT.brassDark, width: 1.5),
+        boxShadow: const [
+          BoxShadow(color: Color(0xAA000000), blurRadius: 6, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _BadgeScrew(),
+          const SizedBox(width: 10),
+          const Text(
+            'CLASSIC INTERNET RADIO  •  4 BANDS',
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: VT.fontFamilyUi,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+              color: Color(0xFF241505),
+            ),
+          ),
+          const SizedBox(width: 10),
+          const _BadgeScrew(),
+        ],
+      ),
+    );
+  }
 }
 
-/// Paints a bronze woven-mesh pattern: dark backing, alternating horizontal
-/// and vertical braided threads.
-class _WovenGrillePainter extends CustomPainter {
+class _BadgeScrew extends StatelessWidget {
+  const _BadgeScrew();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 7,
+      height: 7,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(colors: [Color(0xFF6E5228), Color(0xFF3A2A12)]),
+      ),
+    );
+  }
+}
+
+/// Paints the woven fabric illusion: interlaced horizontal and vertical
+/// bronze slats.
+class _WeavePainter extends CustomPainter {
+  const _WeavePainter();
+
+  static const double cell = 13.0;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final backing = Paint()..color = const Color(0xFF17100A);
-    canvas.drawRect(Offset.zero & size, backing);
+    final bg = Paint()..color = const Color(0xFF17100A);
+    canvas.drawRect(Offset.zero & size, bg);
 
-    const cell = 9.0;
+    final verticalA = Paint()..color = const Color(0xFF8A6B3F);
+    final verticalB = Paint()..color = const Color(0xFF5E4527);
+    final horizontalA = Paint()..color = const Color(0xFFA98A55);
+    final horizontalB = Paint()..color = const Color(0xFF715232);
 
-    // Vertical threads (bronze strips).
-    for (double x = 0; x < size.width; x += cell) {
-      final paint = Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF7A5A2E), Color(0xFF3E2A12)],
-        ).createShader(Rect.fromLTWH(x, 0, cell * 0.62, size.height));
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(x + 1.4, 0, cell * 0.62, size.height),
-          const Radius.circular(2.6),
-        ),
-        paint,
-      );
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & const Size(cell - 3, cell - 3),
+      const Radius.circular(2.5),
+    );
+
+    // Vertical slats.
+    for (double x = 2; x < size.width; x += cell) {
+      final paint = ((x / cell).floor() % 2 == 0) ? verticalA : verticalB;
+      for (double y = 2; y < size.height; y += cell) {
+        canvas.drawRRect(rrect.shift(Offset(x, y)), paint);
+      }
     }
-
-    // Horizontal woven threads (dark weave shadows over the bronze).
-    for (double y = 0; y < size.height; y += cell) {
-      final offset = (y / cell).round() % 2 == 0 ? 0.0 : cell * 0.5;
-      final paint = Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0x88271808), Color(0x55170F06)],
-        ).createShader(Rect.fromLTWH(0, y, size.width, cell * 0.45));
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(offset + 1.4, y + 1.6, cell * 0.5, cell * 0.42),
-          const Radius.circular(2.2),
-        ),
-        paint,
-      );
+    // Horizontal slats, offset by half a cell so the weave interlaces.
+    for (double y = 2 + cell / 2; y < size.height; y += cell) {
+      final paint = ((y / cell).floor() % 2 == 0) ? horizontalA : horizontalB;
+      for (double x = 2 + cell / 2; x < size.width; x += cell) {
+        canvas.drawRRect(rrect.shift(Offset(x, y)), paint);
+      }
     }
-
-    // Soft vignette so the mesh feels recessed.
+    // Slight top-light vignette.
     final vignette = Paint()
-      ..shader = RadialGradient(
-        radius: 1.1,
-        colors: [const Color(0x00000000), const Color(0x55000000)],
-        stops: const [0.55, 1.0],
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x33000000), Color(0x00000000), Color(0x44000000)],
       ).createShader(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, vignette);
   }
