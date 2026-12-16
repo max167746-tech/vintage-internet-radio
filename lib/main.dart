@@ -35,7 +35,7 @@ class VintageRadioApp extends StatelessWidget {
           surface: VT.woodDark,
         ),
         scaffoldBackgroundColor: const Color(0xFF0D0703),
-        fontFamily: VT.fontFamilyFa,
+        fontFamily: VT.fontFamilyUi,
       ),
       home: AudioServiceWidget(
         child: const RadioScreen(),

@@ -8,7 +8,6 @@ class Station {
   const Station({
     required this.frequency,
     required this.name,
-    required this.persianName,
     required this.urls,
     this.radioBrowserQuery,
   });
@@ -17,7 +16,6 @@ class Station {
   final double frequency;
 
   final String name;
-  final String persianName;
 
   /// Ordered fallback chain of stream URLs.
   final List<String> urls;
@@ -34,42 +32,38 @@ const List<Station> kStations = [
   Station(
     frequency: 90.0,
     name: 'RADIO FARDA',
-    persianName: 'رادیو فردا',
     radioBrowserQuery: 'Radio Farda',
     urls: [
+      'https://n0e.radiojar.com/cp13r2cpn3quv',
       'https://stream.radiojar.com/cp13r2cpn3quv',
-      'https://rfe21.akacast.akamaistream.net/7/751/437779/v1/ibb.akacast.akamaistream.net/rfe21',
-      'http://rfe21.akacast.akamaistream.net/7/751/437779/v1/ibb.akacast.akamaistream.net/rfe21',
+      'https://rfe-channel-04.akacast.akamaized.net/7/885/229654/v1/ibb.akacast.akamaized.net/rfe_channel_04',
     ],
   ),
   Station(
     frequency: 94.5,
-    name: 'IRAN INTL',
-    persianName: 'ایران اینترنشنال',
+    name: 'IRAN INTERNATIONAL',
     radioBrowserQuery: 'Iran International',
     urls: [
-      'https://stream.radiojar.com/iintl_c',
       'https://radio.iraninternational.app/iintl_c',
-      'http://radio.iraninternational.app/iintl_c',
+      'https://stream.radiojar.com/iintl_c',
+      'https://stream.radiojar.com/dfnrphnr5f0uv',
+      'https://n0a.radiojar.com/dfnrphnr5f0uv',
     ],
   ),
   Station(
     frequency: 99.5,
-    name: 'CHILL/AMBIENT',
-    persianName: 'چیل‌اوت و امبینت',
+    name: 'CHILL',
     urls: [
-      'https://ice1.somafm.com/groovesalad-128-mp3',
-      'https://ice1.somafm.com/dronezone-128-mp3',
+      'https://ice2.somafm.com/groovesalad-128-mp3',
+      'https://ice4.somafm.com/dronezone-128-mp3',
     ],
   ),
   Station(
     frequency: 104.5,
-    name: 'JAZZ/CLASSICAL',
-    persianName: 'جاز و کلاسیک',
+    name: 'JAZZ',
     urls: [
       'https://stream.wqxr.org/wqxr',
-      'https://q2stream.wqxr.org/q2',
-      'https://ice1.somafm.com/secretagent-128-mp3',
+      'https://ice2.somafm.com/sonicuniverse-128-mp3',
     ],
   ),
 ];
