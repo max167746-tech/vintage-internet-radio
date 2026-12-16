@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../data/stations.dart';
-import '../../services/radio_engine.dart';
-import '../theme.dart';
+import '../data/stations.dart';
+import '../services/radio_engine.dart';
+import 'theme.dart';
 
 /// Settings sheet opened from the gear icon: edit, test and reset the
 /// fallback URL chain of every station.
