@@ -1,0 +1,50 @@
+name: vintage_radio
+description: "Vintage Internet Radio — a skeuomorphic Persian internet radio receiver."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  just_audio: ^0.10.0
+  audio_service: ^0.18.15
+  shared_preferences: ^2.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.1
+
+# Pin android plugin implementations that ship with a JNI generator requiring
+# the NDK; the pinned versions use plain Java and build without the NDK.
+dependency_overrides:
+  shared_preferences_android: 2.3.1
+  path_provider_android: 2.2.10
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  image_path: "assets/icon.png"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icon.png
+    - assets/sounds/click.wav
+    - assets/sounds/tuning.wav
+
+  fonts:
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-Regular.ttf
+        - asset: assets/fonts/Vazirmatn-Bold.ttf
+          weight: 700
+    - family: Orbitron
+      fonts:
+        - asset: assets/fonts/Orbitron-Regular.ttf
+        - asset: assets/fonts/Orbitron-Bold.ttf
+          weight: 700
