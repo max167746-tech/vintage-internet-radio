@@ -174,7 +174,8 @@ class TuningNeedle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const fMin = 88.0, fMax = 108.0;
-    final fraction = ((frequency - fMin) / (fMax - fMin)).clamp(0.0, 1.0);
+    final fraction =
+        (((frequency - fMin) / (fMax - fMin)).clamp(0.0, 1.0)).toDouble();
 
     return TweenAnimationBuilder<double>(
       tween: Tween(end: fraction),
