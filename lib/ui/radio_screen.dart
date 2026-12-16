@@ -85,7 +85,7 @@ class _RadioScreenState extends State<RadioScreen> {
                       const Expanded(flex: 30, child: SpeakerGrille()),
                       const SizedBox(height: 10),
                       // Four ivory station keys.
-                      const SizedBox(
+                      SizedBox(
                         height: 58,
                         child: StationKeys(engine: _engine),
                       ),
