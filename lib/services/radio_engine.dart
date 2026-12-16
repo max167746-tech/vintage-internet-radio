@@ -67,8 +67,8 @@ class RadioEngine extends ChangeNotifier {
       builder: () => RadioAudioHandler(this),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'ir.vintageradio.vintage_radio.playback',
-        androidNotificationChannelName: 'پخش رادیو',
-        androidNotificationChannelDescription: 'پخش زنده رادیو اینترنتی',
+        androidNotificationChannelName: 'Radio playback',
+        androidNotificationChannelDescription: 'Live internet radio streaming',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
       ),
@@ -106,7 +106,7 @@ class RadioEngine extends ChangeNotifier {
     if (index < 0 || index >= kStations.length) return;
     stationIndex = index;
     status = RadioStatus.connecting;
-    statusText = 'در حال اتصال...';
+    statusText = 'CONNECTING…';
     notifyListeners();
     SoundFx.instance.playTuning();
 
@@ -119,7 +119,7 @@ class RadioEngine extends ChangeNotifier {
 
     // All static URLs failed — look the station up on radio-browser.info.
     status = RadioStatus.connecting;
-    statusText = 'در حال اتصال...';
+    statusText = 'CONNECTING…';
     notifyListeners();
     final dynamicUrls = await _fetchRadioBrowserUrls(station.radioBrowserQuery);
     chain = dynamicUrls.where((u) => !chain.contains(u)).toList();
@@ -129,7 +129,7 @@ class RadioEngine extends ChangeNotifier {
     }
 
     status = RadioStatus.error;
-    statusText = 'خطا در اتصال';
+    statusText = 'NO SIGNAL';
     notifyListeners();
   }
 
@@ -140,7 +140,7 @@ class RadioEngine extends ChangeNotifier {
       await _player.setVolume(volume / 100);
       await _player.play();
       status = RadioStatus.playing;
-      statusText = 'پخش زنده';
+      statusText = 'LIVE';
       _publishMediaState(url);
       notifyListeners();
       return true;
@@ -177,7 +177,7 @@ class RadioEngine extends ChangeNotifier {
     final ok = await _tryPlay(url, 0);
     if (!ok) {
       status = RadioStatus.error;
-      statusText = 'خطا در اتصال';
+      statusText = 'NO SIGNAL';
       notifyListeners();
     }
   }
@@ -191,7 +191,7 @@ class RadioEngine extends ChangeNotifier {
         _tryPlay(chain[next], next);
       } else {
         status = RadioStatus.error;
-        statusText = 'خطا در اتصال';
+        statusText = 'NO SIGNAL';
         notifyListeners();
       }
     }
@@ -311,7 +311,7 @@ class RadioEngine extends ChangeNotifier {
       MediaItem(
         id: url,
         title: station.name,
-        artist: station.persianName,
+        artist: station.name,
         album: 'Vintage Internet Radio',
       ),
     );
