@@ -1,5 +1,5 @@
 name: vintage_radio
-description: "Vintage Internet Radio — a skeuomorphic Persian internet radio receiver."
+description: "Vintage Internet Radio — a skeuomorphic English-language internet radio receiver."
 publish_to: "none"
 version: 1.0.0+1
 
@@ -28,6 +28,10 @@ dependency_overrides:
 flutter_launcher_icons:
   android: "launcher_icon"
   image_path: "assets/icon.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon_foreground.png"
+  ios: true
+  remove_alpha_ios: true
 
 flutter:
   uses-material-design: true
