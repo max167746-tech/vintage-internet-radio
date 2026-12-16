@@ -67,7 +67,7 @@ class RadioEngine extends ChangeNotifier {
       builder: () => RadioAudioHandler(this),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'ir.vintageradio.vintage_radio.playback',
-        androidNotificationChannelName: 'Radio playback',
+        androidNotificationChannelName: 'Vintage Radio Playback',
         androidNotificationChannelDescription: 'Live internet radio streaming',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
@@ -311,7 +311,7 @@ class RadioEngine extends ChangeNotifier {
       MediaItem(
         id: url,
         title: station.name,
-        artist: station.name,
+        artist: '${station.frequencyLabel} MHz',
         album: 'Vintage Internet Radio',
       ),
     );
