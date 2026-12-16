@@ -4,9 +4,8 @@ import 'package:flutter/services.dart';
 import '../../services/radio_engine.dart';
 import '../theme.dart';
 
-/// Four tactile ivory station keys along the bottom — no text labels.
-/// Tapping a key selects the station and lights its LED; the corresponding
-/// red indicator in the dial panel lights up too.
+/// Four blank ivory station keys in a row. Each key carries a small amber LED
+/// that lights up for the active station; tapping a key tunes to it.
 class StationKeys extends StatelessWidget {
   const StationKeys({super.key, required this.engine});
 
@@ -20,15 +19,11 @@ class StationKeys extends StatelessWidget {
         return Row(
           children: [
             for (int i = 0; i < 4; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
+              if (i > 0) const SizedBox(width: 10),
               Expanded(
                 child: _IvoryKey(
-                  active: engine.isOn && engine.stationIndex == i,
-                  onTap: () async {
-                    HapticFeedback.mediumImpact();
-                    if (!engine.isOn) await engine.powerOn();
-                    await engine.tune(i);
-                  },
+                  engine: engine,
+                  index: i,
                 ),
               ),
             ],
@@ -40,59 +35,85 @@ class StationKeys extends StatelessWidget {
 }
 
 class _IvoryKey extends StatelessWidget {
-  const _IvoryKey({required this.active, required this.onTap});
+  const _IvoryKey({required this.engine, required this.index});
 
-  final bool active;
-  final VoidCallback onTap;
+  final RadioEngine engine;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
+    final active = engine.isOn && engine.stationIndex == index;
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: onTap,
+      onTap: () async {
+        HapticFeedback.selectionClick();
+        await engine.tune(index);
+      },
       child: Container(
-        height: 58,
         decoration: BoxDecoration(
-          gradient: active ? VT.ivoryGradient : const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFE3D9C2), Color(0xFFC4B899)],
+          gradient: active
+              ? const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFF6E3), VT.ivoryShade],
+                )
+              : VT.ivoryGradient,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: active ? VT.brass : VT.ivoryDark,
+            width: active ? 1.6 : 1,
           ),
-          borderRadius: BorderRadius.circular(7),
-          border: Border.all(color: const Color(0xFF8F8266), width: 1),
           boxShadow: [
-            BoxShadow(
-              color: const Color(0xAA000000),
-              blurRadius: active ? 6 : 4,
-              offset: Offset(0, active ? 1 : 3),
+            const BoxShadow(
+              color: Color(0x88000000),
+              blurRadius: 5,
+              offset: Offset(0, 3),
             ),
             if (active)
-              const BoxShadow(color: Color(0x55FFB347), blurRadius: 14, spreadRadius: 1),
+              const BoxShadow(
+                color: Color(0x55FFB347),
+                blurRadius: 10,
+                spreadRadius: 1,
+              ),
           ],
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Small amber status LED on the key.
+            const SizedBox(height: 5),
+            // Amber LED at the top of the key.
             Container(
-              width: 9,
-              height: 9,
+              width: 8,
+              height: 8,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: active ? VT.ledOrange : const Color(0xFF8A7A5C),
+                color: active ? VT.amberGlow : const Color(0xFF4A3008),
+                border: Border.all(
+                  color: active ? VT.amber : const Color(0xFF332105),
+                  width: 1,
+                ),
                 boxShadow: active
-                    ? const [BoxShadow(color: VT.ledOrange, blurRadius: 8)]
-                    : const [],
+                    ? const [
+                        BoxShadow(
+                          color: Color(0xAAFF8C1A),
+                          blurRadius: 8,
+                          spreadRadius: 1,
+                        ),
+                      ]
+                    : null,
               ),
             ),
-            const SizedBox(height: 6),
-            // Key slot line.
-            Container(
-              width: 34,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFF7C6F52),
-                borderRadius: BorderRadius.circular(2),
+            // Key body — deliberately blank, like a vintage preset key.
+            Expanded(
+              child: Center(
+                child: Container(
+                  width: 34,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: active ? VT.ivoryDark : const Color(0x55C9BCA0),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
               ),
             ),
           ],

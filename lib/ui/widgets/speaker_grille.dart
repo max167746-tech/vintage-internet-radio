@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// Woven bronze speaker grille with the CLASSIC INTERNET RADIO brass badge.
+/// Bronze woven speaker grille with a centered brass nameplate reading
+/// `CLASSIC INTERNET RADIO • 4 BANDS`.
 class SpeakerGrille extends StatelessWidget {
   const SpeakerGrille({super.key});
 
@@ -10,124 +11,171 @@ class SpeakerGrille extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: VT.brassDark, width: 2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: VT.bronzeDark, width: 1.4),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF2E2417), Color(0xFF1C150D)],
+        ),
         boxShadow: const [
-          BoxShadow(color: Color(0x88000000), blurRadius: 8, offset: Offset(0, 3)),
+          BoxShadow(
+            color: Color(0x88000000),
+            blurRadius: 7,
+            offset: Offset(0, 3),
+          ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(11),
         child: Stack(
-          fit: StackFit.expand,
           children: [
-            const CustomPaint(painter: _WeavePainter()),
+            // Woven bronze texture.
+            Positioned.fill(
+              child: CustomPaint(painter: _WeavePainter()),
+            ),
+            // Vignette so the weave recedes at the edges.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment.center,
+                    radius: 1.1,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.35),
+                    ],
+                    stops: const [0.55, 1.0],
+                  ),
+                ),
+              ),
+            ),
+            // Brass nameplate with side screws.
             Center(
-              child: _brassBadge(),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  gradient: VT.brassGradient,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: VT.brassDark, width: 1.2),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x99000000),
+                      blurRadius: 5,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _plateScrew(),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'CLASSIC INTERNET RADIO • 4 BANDS',
+                      style: TextStyle(
+                        color: Color(0xFF241505),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.6,
+                        fontFamily: VT.fontFamilyDigits,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _plateScrew(),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
       ),
     );
   }
-
-  Widget _brassBadge() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        gradient: VT.brassGradient,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: VT.brassDark, width: 1.5),
-        boxShadow: const [
-          BoxShadow(color: Color(0xAA000000), blurRadius: 6, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const _BadgeScrew(),
-          const SizedBox(width: 10),
-          const Text(
-            'CLASSIC INTERNET RADIO  •  4 BANDS',
-            maxLines: 1,
-            style: TextStyle(
-              fontFamily: VT.fontFamilyUi,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.2,
-              color: Color(0xFF241505),
-            ),
-          ),
-          const SizedBox(width: 10),
-          const _BadgeScrew(),
-        ],
-      ),
-    );
-  }
 }
 
-class _BadgeScrew extends StatelessWidget {
-  const _BadgeScrew();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 7,
-      height: 7,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [Color(0xFF6E5228), Color(0xFF3A2A12)]),
-      ),
-    );
-  }
-}
-
-/// Paints the woven fabric illusion: interlaced horizontal and vertical
-/// bronze slats.
+/// Paints a woven lattice: bronze strips in both directions with a highlight
+/// edge, reading as braided metal mesh.
 class _WeavePainter extends CustomPainter {
-  const _WeavePainter();
-
-  static const double cell = 13.0;
-
   @override
   void paint(Canvas canvas, Size size) {
-    final bg = Paint()..color = const Color(0xFF17100A);
-    canvas.drawRect(Offset.zero & size, bg);
+    const double cell = 6.5;
+    final stripPaint = Paint()
+      ..color = const Color(0xFF7A5C38)
+      ..style = PaintingStyle.fill;
+    final stripLightPaint = Paint()
+      ..color = const Color(0xFF9A7A4C)
+      ..style = PaintingStyle.fill;
+    final holePaint = Paint()
+      ..color = const Color(0xFF120D08)
+      ..style = PaintingStyle.fill;
 
-    final verticalA = Paint()..color = const Color(0xFF8A6B3F);
-    final verticalB = Paint()..color = const Color(0xFF5E4527);
-    final horizontalA = Paint()..color = const Color(0xFFA98A55);
-    final horizontalB = Paint()..color = const Color(0xFF715232);
-
-    final rrect = RRect.fromRectAndRadius(
-      Offset.zero & const Size(cell - 3, cell - 3),
-      const Radius.circular(2.5),
-    );
-
-    // Vertical slats.
-    for (double x = 2; x < size.width; x += cell) {
-      final paint = ((x / cell).floor() % 2 == 0) ? verticalA : verticalB;
-      for (double y = 2; y < size.height; y += cell) {
-        canvas.drawRRect(rrect.shift(Offset(x, y)), paint);
+    // Dark holes between the weave.
+    for (double y = 0; y < size.height; y += cell) {
+      for (double x = 0; x < size.width; x += cell) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(x + 0.8, y + 0.8, cell - 1.6, cell - 1.6),
+            const Radius.circular(1.2),
+          ),
+          holePaint,
+        );
       }
     }
-    // Horizontal slats, offset by half a cell so the weave interlaces.
-    for (double y = 2 + cell / 2; y < size.height; y += cell) {
-      final paint = ((y / cell).floor() % 2 == 0) ? horizontalA : horizontalB;
-      for (double x = 2 + cell / 2; x < size.width; x += cell) {
-        canvas.drawRRect(rrect.shift(Offset(x, y)), paint);
-      }
+
+    // Horizontal woven strips with a light top edge.
+    for (double y = 0; y < size.height; y += cell) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, y + cell * 0.28, size.width, cell * 0.44),
+          const Radius.circular(1.5),
+        ),
+        stripPaint,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, y + cell * 0.28, size.width, cell * 0.12),
+          const Radius.circular(1.5),
+        ),
+        stripLightPaint,
+      );
     }
-    // Slight top-light vignette.
-    final vignette = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0x33000000), Color(0x00000000), Color(0x44000000)],
-      ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, vignette);
+
+    // Vertical woven strips crossing over.
+    for (double x = 0; x < size.width; x += cell) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x + cell * 0.28, 0, cell * 0.44, size.height),
+          const Radius.circular(1.5),
+        ),
+        stripPaint,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x + cell * 0.28, 0, cell * 0.12, size.height),
+          const Radius.circular(1.5),
+        ),
+        stripLightPaint,
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+Widget _plateScrew() => Container(
+      width: 5,
+      height: 5,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: VT.brassGradient,
+        border: Border.all(color: VT.brassDark, width: 0.8),
+        boxShadow: const [
+          BoxShadow(color: Color(0x55000000), blurRadius: 1.5),
+        ],
+      ),
+    );
