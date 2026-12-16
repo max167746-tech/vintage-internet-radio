@@ -224,7 +224,7 @@ class RadioEngine extends ChangeNotifier {
   // --------------------------------------------------------------- volume
 
   Future<void> setVolume(double v) async {
-    volume = v.clamp(0, 100);
+    volume = v.clamp(0, 100).toDouble();
     try {
       await _player.setVolume(volume / 100);
     } catch (_) {}
@@ -238,7 +238,7 @@ class RadioEngine extends ChangeNotifier {
   // ---------------------------------------------------------- sleep timer
 
   void addSleep(int minutes) {
-    _sleepSeconds = (_sleepSeconds + minutes * 60).clamp(0, 90 * 60);
+    _sleepSeconds = ((_sleepSeconds + minutes * 60).clamp(0, 90 * 60)).toInt();
     _startSleepTicker();
     notifyListeners();
   }
@@ -274,7 +274,7 @@ class RadioEngine extends ChangeNotifier {
 
   Future<void> _loadPrefs() async {
     final sp = await SharedPreferences.getInstance();
-    volume = (sp.getInt('volume') ?? 65).toDouble().clamp(0, 100);
+    volume = ((sp.getInt('volume') ?? 65).toDouble().clamp(0, 100)).toDouble();
     final raw = sp.getString('station_urls');
     if (raw != null) {
       try {
